@@ -3,33 +3,55 @@
 <head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>اسواق ام عباس</title>
-<style>body{font-family:sans-serif;background:#f5f5f5;margin:0;padding:10px}h1{background:#0a7a3a;color:#fff;text-align:center;padding:20px;border-radius:12px}.box{background:#fff;padding:12px;margin:10px 0;border-radius:12px}.card{background:#fff;padding:12px;margin:10px 0;border-radius:12px;display:flex;justify-content:space-between;align-items:center}input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}button{background:#0a7a3a;color:#fff;border:0;font-weight:bold}.del{background:#e74c3c;width:auto;padding:8px 14px}.sale{background:#fff;padding:12px;border-radius:12px}table{width:100%;background:#fff}td,th{border:1px solid #ddd;padding:8px;text-align:center}#msg{font-weight:bold;text-align:center;min-height:20px}</style>
+<style>body{font-family:sans-serif;background:#eee;padding:10px}h1{background:#0a7a3a;color:#fff;text-align:center;padding:15px;border-radius:10px}.box,.card{background:#fff;padding:10px;margin:8px 0;border-radius:10px}input,button{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}button{background:#0a7a3a;color:#fff;border:0}.del{background:#e74c3c;width:auto;padding:6px 10px}table{width:100%;background:#fff}td,th{border:1px solid #ddd;padding:7px;text-align:center}</style>
 </head>
 <body>
-<h1>🛒 اسواق ام عباس</h1>
-<p id="msg"></p>
-<div class="box"><h3>➕ اضافة سلعة جديدة</h3>
-<input id="pn" placeholder="اسم السلعة - مثال: معجون">
-<input id="pp" type="number" inputmode="numeric" placeholder="السعر - مثال: 2000">
-<button type="button" id="btnAddP">اضافة السلعة ✅</button>
-</div>
+<h1>اسواق ام عباس</h1>
+<p id="msg" style="text-align:center;color:green;font-weight:bold">جاهز ✅</p>
+<div class="box"><b>اضافة سلعة</b><br>
+<input id="pn" placeholder="الاسم"><input id="pp" type="number" placeholder="السعر">
+<button onclick="addP()">اضافة ✅</button></div>
 <div id="list"></div>
-<div class="sale"><h3>📊 جدول المبيعات</h3>
-<input id="n" placeholder="اسم السلعة">
-<input id="p" type="number" inputmode="numeric" placeholder="السعر">
-<button type="button" id="btnAdd">تسجيل بيع ✅</button>
-<p id="total">مبيعات اليوم: 0</p>
-<table><tr><th>السلعة</th><th>السعر</th><th>❌</th></tr><tbody id="t"></tbody></table>
-<button type="button" id="btnClear" style="background:#e74c3c;margin-top:10px">مسح كل المبيعات 🗑️</button>
-</div>
+<div class="box"><b>المبيعات</b><br>
+<input id="n" placeholder="الاسم"><input id="p" type="number" placeholder="السعر">
+<button onclick="addS()">بيع ✅</button>
+<p id="total">المجموع: 0</p>
+<table><tr><th>السلعة</th><th>السعر</th><th>X</th></tr><tbody id="t"></tbody></table></div>
 <script>
-function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function safeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-let pro=[["رز عنبر",7500],["زيت",2500],["حليب نيدو",9000],["شاي احمد",4000],["تايد",3500],["بيض",6000],["طماطة",1500],["موز",2000]];
-let saved=safeGet('pro'); if(saved){try{let t=JSON.parse(saved); if(t.length>0) pro=t}catch(e){}}
-let s=[]; let saved2=safeGet('s'); if(saved2){try{s=JSON.parse(saved2)}catch(e){s=[]}}
-function showP(){let h=''; for(let i=0;i<pro.length;i++){h+='<div class="card"><div><b>'+pro[i][0]+'</b><br>'+pro[i][1]+' د.ع</div><div><button type="button" style="width:auto;padding:8px 12px" data-sell="'+i+'">بيع ⚡</button> <button type="button" class="del" data-delp="'+i+'">حذف ❌</button></div></div>';} document.getElementById('list').innerHTML=h;
-document.querySelectorAll('[data-sell]').forEach(function(b){b.onclick=function(){let i=Number(b.getAttribute('data-sell')); s.push({n:pro[i][0],p:pro[i][1]}); safeSet('s',JSON.stringify(s)); show();}})
-document.querySelectorAll('[data-delp]').forEach(function(b){b.onclick=function(){let i=Number(b.getAttribute('data-delp')); pro.splice(i,1); safeSet('pro',JSON.stringify(pro)); showP();}})
+var pro=[["رز عنبر",7500],["زيت",2500],["حليب نيدو",9000],["شاي احمد",4000],["تايد",3500],["بيض",6000],["طماطة",1500],["موز",2000]];
+var s=[];
+function showP(){
+var h="";
+for(var i=0;i<pro.length;i++){
+h+="<div class='card'><b>"+pro[i][0]+"</b> - "+pro[i][1]+" <button onclick='sell("+i+")'>بيع</button> <button class='del' onclick='delP("+i+")'>حذف</button></div>";
 }
-function show(){let h=''; for(let i=s.length-1;i>=0;i--
+document.getElementById("list").innerHTML=h;
+}
+function showS(){
+var h=""; var tot=0;
+for(var i=0;i<s.length;i++){h+="<tr><td>"+s[i][0]+"</td><td>"+s[i][1]+"</td><td><button class='del' onclick='delS("+i+")'>X</button></td></tr>"; tot+=s[i][1];}
+document.getElementById("t").innerHTML=h;
+document.getElementById("total").innerHTML="المجموع: "+tot+" - "+s.length+" عملية";
+}
+function addP(){
+var n=document.getElementById("pn").value;
+var p=document.getElementById("pp").value;
+if(!n||!p){document.getElementById("msg").innerHTML="اكتب الاسم والسعر"; return;}
+pro.push([n,Number(p)]); showP();
+document.getElementById("pn").value=""; document.getElementById("pp").value="";
+document.getElementById("msg").innerHTML="تمت الاضافة ✅ "+n;
+}
+function delP(i){pro.splice(i,1); showP();}
+function sell(i){s.push(pro[i]); showS();}
+function addS(){
+var n=document.getElementById("n").value;
+var p=document.getElementById("p").value;
+if(!n||!p) return;
+s.push([n,Number(p)]); showS();
+document.getElementById("n").value=""; document.getElementById("p").value="";
+}
+function delS(i){s.splice(i,1); showS();}
+showP(); showS();
+</script>
+</body>
+</html>
