@@ -3,57 +3,34 @@
 <head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>اسواق ام عباس</title>
-<style>body{font-family:sans-serif;background:#f5f5f5;margin:0;padding:10px}h1{background:#0a7a3a;color:#fff;text-align:center;padding:20px;border-radius:12px}.box{background:#fff;padding:12px;margin:10px 0;border-radius:12px}.card{background:#fff;padding:12px;margin:10px 0;border-radius:12px;display:flex;justify-content:space-between;align-items:center}input,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}button{background:#0a7a3a;color:#fff;border:0;font-weight:bold}.del{background:#e74c3c;width:auto;padding:8px 14px}.sale{background:#fff;padding:12px;border-radius:12px}table{width:100%;background:#fff}td,th{border:1px solid #ddd;padding:8px;text-align:center}#msg{font-weight:bold;text-align:center;min-height:20px}</style>
+<style>body{font-family:sans-serif;background:#f5f5f5;margin:0;padding:10px}h1{background:#0a7a3a;color:#fff;text-align:center;padding:18px;border-radius:12px}.box,.sale{background:#fff;padding:12px;margin:10px 0;border-radius:12px}.card{background:#f9f9f9;padding:12px;margin:8px 0;border-radius:12px;display:flex;justify-content:space-between;align-items:center}input,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}button{background:#0a7a3a;color:#fff;border:0;font-weight:bold}.del{background:#e74c3c;width:auto;padding:8px 14px}.small{width:auto;padding:8px 12px}table{width:100%;background:#fff}td,th{border:1px solid #ddd;padding:8px;text-align:center}#msg{font-weight:bold;text-align:center;min-height:22px}</style>
 </head>
 <body>
 <h1>🛒 اسواق ام عباس</h1>
-<p id="msg">الموقع جاهز ✅</p>
-
-<div class="box"><h3>➕ تسجيل سلعة جديدة - مرة وحدة بس</h3>
+<p id="msg">جاري التحميل...</p>
+<div class="box"><h3>➕ تسجيل سلعة جديدة</h3>
 <input id="pn" placeholder="اسم السلعة - مثال: زيت">
 <input id="pp" type="number" inputmode="numeric" placeholder="السعر - مثال: 3000">
 <button type="button" id="btnAddP">حفظ السلعة ✅</button>
-</div>
-
+<p id="savedCount"></p></div>
 <div id="list"></div>
-
-<div class="sale"><h3>💰 عملية البيع - بس اكتب الاسم والسعر يطلع وحده</h3>
+<div class="sale"><h3>💰 بيع - بس اكتب الاسم</h3>
 <input id="n" list="proList" placeholder="اكتب اسم السلعة - مثال: زيت" autocomplete="off">
 <datalist id="proList"></datalist>
 <input id="p" type="number" inputmode="numeric" placeholder="السعر راح يطلع وحده">
 <button type="button" id="btnAdd">تسجيل بيع ✅</button>
 <p id="total">مبيعات اليوم: 0</p>
 <table><tr><th>السلعة</th><th>السعر</th><th>❌</th></tr><tbody id="t"></tbody></table>
-<button type="button" id="btnOut" style="background:#f39c12;margin-top:10px">🚪 انهاء الدوام / سجل خروج - حفظ ومسح المبيعات</button>
+<button type="button" id="btnOut" style="background:#f39c12;margin-top:10px">🚪 انهاء الدوام - يحفظ اليوم ويمسح مبيعات اليوم فقط</button>
 </div>
-
-<div class="box"><h3>🚪 سجل الخروج - الايام السابقة</h3>
+<div class="box"><h3>📅 سجل الايام السابقة - ما ينحذف ابد</h3>
 <table><tr><th>التاريخ</th><th>المجموع</th><th>عدد</th></tr><tbody id="closes"></tbody></table>
-</div>
-
-<div class="box">
-<button type="button" id="btnClearAll" style="background:#e74c3c">🗑️ حذف كلشي - سلع + مبيعات + سجل خروج</button>
-</div>
-
+<p style="font-size:13px;color:#666">انهاء الدوام يحفظ اليوم هنا، وما يمسح الايام القبلها.</p></div>
+<div class="box"><button type="button" id="btnClearAll" style="background:#e74c3c">🗑️ حذف كلشي - لا تدوسه اذا تريد الايام تبقى</button></div>
 <script>
-function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function safeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-let pro=[["زيت",3000],["رز عنبر",7500],["حليب نيدو",9000],["شاي احمد",4000],["تايد",3500],["بيض",6000],["طماطة",1500],["موز",2000]];
-let saved=safeGet('pro'); if(saved){try{let t=JSON.parse(saved); if(t.length>0) pro=t}catch(e){}}
-let s=[]; let s2=safeGet('s'); if(s2){try{s=JSON.parse(s2)}catch(e){s=[]}}
-let closes=[]; let c2=safeGet('closes'); if(c2){try{closes=JSON.parse(c2)}catch(e){closes=[]}}
-function showP(){
-let h=''; for(let i=0;i<pro.length;i++){h+='<div class="card"><div><b>'+pro[i][0]+'</b><br>'+pro[i][1]+' د.ع</div><div><button type="button" style="width:auto;padding:8px 12px" data-sell="'+i+'">بيع ⚡</button> <button type="button" class="del" data-delp="'+i+'">حذف ❌</button></div></div>';} document.getElementById('list').innerHTML=h;
-document.getElementById('proList').innerHTML=pro.map(x=>'<option value="'+x[0]+'">').join('');
-document.querySelectorAll('[data-sell]').forEach(function(b){b.onclick=function(){let i=Number(b.getAttribute('data-sell')); s.push({n:pro[i][0],p:pro[i][1]}); safeSet('s',JSON.stringify(s)); show();}})
-document.querySelectorAll('[data-delp]').forEach(function(b){b.onclick=function(){let i=Number(b.getAttribute('data-delp')); pro.splice(i,1); safeSet('pro',JSON.stringify(pro)); showP();}})
-}
-function show(){let h=''; for(let i=s.length-1;i>=0;i--){h+='<tr><td>'+s[i].n+'</td><td>'+s[i].p+'</td><td><button type="button" class="del" data-del="'+i+'">X</button></td></tr>';} document.getElementById('t').innerHTML=h; let tot=0; for(let i=0;i<s.length;i++) tot+=s[i].p; document.getElementById('total').textContent='مبيعات اليوم: '+tot+' د.ع - '+s.length+' عملية';
-document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){let i=Number(b.getAttribute('data-del')); s.splice(i,1); safeSet('s',JSON.stringify(s)); show();}})
-let ch=''; for(let i=closes.length-1;i>=0;i--){ch+='<tr><td>'+closes[i].d+'</td><td>'+closes[i].tot+' د.ع</td><td>'+closes[i].cnt+'</td></tr>';} document.getElementById('closes').innerHTML=ch;
-}
-// هاي الحركة المهمة: من تكتب الاسم يطلع السعر وحده
-document.getElementById('n').addEventListener('input',function(){
-let v=this.value.trim();
-let f=pro.find(x=>x[0]===v);
-if(f){ document.getElementById('p').value=f[1]; document.getElementById
+function getOld(key1,key2){ try{ var a=localStorage.getItem(key1); if(a) return JSON.parse(a); var b=localStorage.getItem(key2); if(b) return JSON.parse(b); }catch(e){} return null; }
+var pro = getOld('pro_v2','pro'); if(!pro || pro.length==0){ pro=[["زيت",3000],["رز عنبر",7500],["حليب نيدو",9000],["شاي احمد",4000],["تايد",3500]]; }
+var s = getOld('s_v2','s') || [];
+var closes = getOld('closes_v2','closes') || [];
+function saveAll(){ try{ localStorage.setItem('pro_v2', JSON.stringify(pro)); localStorage.setItem('s_v2', JSON.stringify(s)); localStorage.setItem('closes_v2', JSON.stringify(closes)); localStorage.setItem('pro', JSON.stringify(pro)); localStorage.setItem('s', JSON.stringify(s)); localStorage.setItem('closes', JSON.stringify(closes)); }catch(e){} }
+function showP(){ var h=''; for(var i=0;i<pro.length;i++){ h+='<div class="card"><div><b>'+pro[i][0]+'</b><br>'+pro[i][1]+' د.ع</div><div><button type="button" class="small" data-sell="'+i+'">بيع ⚡</button> <button type="button" class="del" data-delp="'+i+'">حذف ❌</button></div></div>'; } document.getElementById('list').innerHTML=h; document.getElementById('proList').innerHTML=pro
